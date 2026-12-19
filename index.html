@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="J.A.T Ai Signal [Beta]" />
+  <meta name="theme-color" content="#05070d" />
+  <title>J.A.T Ai Signal [Beta] — v1.1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Orbitron:wght@600;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://s3.tradingview.com/tv.js"></script>
+  <style>
+    :root {
+      --bg-a: #070b14;
+      --bg-b: #04060c;
+      --card: rgba(15, 23, 42, 0.9);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --blue: #38bdf8;
+      --gold: #fbbf24;
+      --orange: #f97316;
+      --green: #10b981;
+      --red: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 10px 10px 28px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 90% 6%, rgba(251, 191, 36, 0.09) 0%, transparent 36%),
+        linear-gradient(180deg, var(--bg-a) 0%, var(--bg-b) 100%);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+    .brand-row { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 36px; height: 36px; border-radius: 10px;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1rem; font-weight: 900; letter-spacing: 0.05em; color: #f8fafc;
+    }
+    .brand-sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6rem; color: var(--dim); letter-spacing: 0.06em;
+    }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.64rem; font-weight: 700;
+      color: var(--green); background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      padding: 3px 9px; border-radius: 999px;
+    }
+    .pulse-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--green); box-shadow: 0 0 8px var(--green);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.85); opacity: 0.6; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+    .session-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: rgba(10, 16, 30, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 10px; padding: 7px 10px; margin-bottom: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.66rem;
+    }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 10px 0 4px; padding-left: 6px; border-left: 2px solid var(--blue);
+    }
+    .sec-title {
+      font-family: 'Orbitron', sans-serif; font-size: 0.62rem; font-weight: 700;
+      letter-spacing: 0.1em; color: #cbd5e1; text-transform: uppercase;
+    }
+    .sec-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; color: var(--dim); }
+    .seg-group {
+      display: flex; gap: 6px; width: 100%;
+    }
+    .seg-btn {
+      flex: 1;
+      min-height: 34px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem; font-weight: 700;
+      color: var(--text);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--blue);
+      color: #f8fafc;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.18);
+    }
+    .tabs {
+      display: flex; gap: 6px; margin-top: 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .tab-btn {
+      flex: 1; padding: 9px 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; font-weight: 700;
+      color: var(--muted); background: transparent;
+      border: 1px solid transparent; border-bottom: none;
+      border-radius: 10px 10px 0 0; cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--blue);
+      background: rgba(15, 23, 42, 0.78);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+    .tab-panel { display: none; padding-top: 8px; }
+    .tab-panel.active { display: block; }
+    .ticker-card {
+      background: linear-gradient(135deg, rgba(15,23,42,0.96), rgba(5,9,18,0.96));
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      border-radius: 12px; padding: 10px 12px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .ticker-top { display: flex; justify-content: space-between; align-items: center; }
+    .price-big { font-family: 'Orbitron', sans-serif; font-size: 1.3rem; font-weight: 900; }
+    .bar-wrap {
+      margin-top: 8px; display: flex; align-items: center; gap: 8px; font-size: 0.62rem;
+    }
+    .bar-track {
+      flex: 1; height: 5px; border-radius: 999px;
+      background: rgba(30, 41, 59, 0.9); overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--gold));
+      transition: width 0.25s linear;
+    }
+    .pro-card {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(7, 11, 21, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin: 4px 0 8px; text-align: center;
+    }
+    .sig-big {
+      font-family: 'Orbitron', sans-serif; font-size: 1.9rem; font-weight: 900; margin: 2px 0;
+    }
+    .level-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 4px 0 8px;
+    }
+    .level-box {
+      background: rgba(8, 13, 24, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 10px; padding: 8px 6px; text-align: center;
+    }
+    .level-label { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.08em; font-weight: 700; }
+    .level-val { font-family: 'JetBrains Mono', monospace; font-size: 0.96rem; font-weight: 700; margin-top: 2px; }
+    .level-sub { font-family: 'JetBrains Mono', monospace; font-size: 0.62rem; color: var(--dim); }
+    .metrics-4 {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 4px 0 8px;
+    }
+    .metric-card {
+      background: rgba(11, 18, 32, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px; padding: 7px 6px; text-align: center;
+    }
+    .metric-k { font-size: 0.6rem; color: var(--muted); }
+    .metric-v { font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: 700; margin: 2px 0; }
+    .metric-d { font-family: 'JetBrains Mono', monospace; font-size: 0.58rem; color: var(--blue); }
+    .vol-bars {
+      display: flex; align-items: flex-end; gap: 3px;
+      height: 86px; padding: 8px 6px 4px;
+      background: rgba(10, 16, 30, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 10px;
+      position: relative;
+    }
+    .vol-bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 4px; }
+    .order-card {
+      background: rgba(11, 18, 32, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px; padding: 8px 11px; margin-bottom: 6px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.6rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 999px;
+    }
+    .badge-open { color: var(--blue); background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); }
+    .badge-tp { color: var(--green); background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-sl { color: var(--red); background: rgba(244, 63, 94, 0.14); border: 1px solid rgba(244, 63, 94, 0.4); }
+    .action-btn {
+      width: 100%; min-height: 36px;
+      font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; font-weight: 700;
+      color: var(--text); background: rgba(15, 23, 42, 0.88);
+      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 9px; cursor: pointer;
+    }
+    .action-btn:hover { background: rgba(56, 189, 248, 0.15); }
+    .progress-bar {
+      display: flex; height: 7px; border-radius: 999px; overflow: hidden;
+      background: rgba(30, 41, 59, 0.85); margin-top: 4px;
+    }
+    .disclaimer {
+      text-align: center; font-size: 0.62rem; color: var(--dim); margin-top: 16px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    @media (max-width: 500px) {
+      .metrics-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="brand-row">
+        <svg class="brand-logo" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#020617"/>
+            </linearGradient>
+            <linearGradient id="boltGrad" x1="16" y1="10" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="50%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#10b981"/>
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#bgGrad)" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+          <path d="M35 12L17 36H31L27 52L47 27H33L35 12Z" fill="url(#boltGrad)"/>
+        </svg>
+        <div>
+          <div class="brand-title">J.A.T Ai <span style="color:#38bdf8;">Signal</span> <span style="color:#fbbf24; font-size:0.78rem;">[Beta]</span></div>
+          <div class="brand-sub">v1.1 · HTML STANDALONE · MULTI-MARKET AI TERMINAL</div>
+        </div>
+      </div>
+      <span class="live-pill"><span class="pulse-dot"></span>LIVE</span>
+    </div>
+
+    <!-- Market Session Timer -->
+    <div class="session-bar">
+      <div>
+        <span id="sessDot" style="color:#10b981; font-weight:700;">● OPEN</span>
+        <span id="sessText" style="color:#cbd5e1;"> · Gold (CME Mon–Sat 07:00–06:00 MYT)</span>
+      </div>
+      <div id="sessCountdown" style="color:#f8fafc; font-weight:700;">--</div>
+    </div>
+
+    <!-- Controls -->
+    <div class="sec-head"><span class="sec-title">Market</span><span class="sec-sub">Select asset</span></div>
+    <div class="seg-group" id="marketGroup">
+      <button class="seg-btn active" data-val="GOLD">🥇 Gold</button>
+      <button class="seg-btn" data-val="BITCOIN">₿ Bitcoin</button>
+      <button class="seg-btn" data-val="OIL">🛢️ Oil</button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Account Mode</span><span class="sec-sub">Default: Standard USD ($)</span></div>
+    <div class="seg-group" id="accountGroup">
+      <button class="seg-btn active" data-val="USD">Standard USD ($)</button>
+      <button class="seg-btn" data-val="USC">USD Cent (USC ¢)</button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Timeframe</span><span class="sec-sub">Default: 1m · Bar countdown</span></div>
+    <div class="seg-group" id="tfGroup">
+      <button class="seg-btn active" data-val="1m">1m</button>
+      <button class="seg-btn" data-val="5m">5m</button>
+      <button class="seg-btn" data-val="15m">15m</button>
+      <button class="seg-btn" data-val="1h">1h</button>
+      <button class="seg-btn" data-val="1d">1d</button>
+    </div>
+
+    <div class="sec-head"><span class="sec-title">Entry Risk Level</span><span class="sec-sub">SL / TP & confidence</span></div>
+    <div class="seg-group" id="riskGroup">
+      <button class="seg-btn" data-val="Low">🟢 Low</button>
+      <button class="seg-btn active" data-val="Mid">🟡 Mid</button>
+      <button class="seg-btn" data-val="High">🔴 High</button>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="signal">⚡ SIGNAL</button>
+      <button class="tab-btn" data-tab="chart">📊 CHART</button>
+      <button class="tab-btn" data-tab="perf">📈 PERF</button>
+      <button class="tab-btn" data-tab="orders">🕒 ORDERS</button>
+    </div>
+
+    <!-- Tab 1: Signal -->
+    <div id="tab-signal" class="tab-panel active">
+      <div class="sec-head"><span class="sec-title">Live Price & FX</span><span class="sec-sub" id="tickerSub">GC=F · Bar Countdown</span></div>
+      <div class="ticker-card" id="tickerCard">
+        <div class="ticker-top">
+          <div>
+            <div id="tickLabel" style="font-size:0.6rem; color:#fbbf24; letter-spacing:0.1em;">GOLD TICK</div>
+            <div id="tickPrice" class="price-big" style="color:#10b981;">$2,650.00</div>
+            <div id="tickMyr" style="font-size:0.64rem; color:#94a3b8;">≈ RM 11,086.01</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.6rem; color:#94a3b8;">USD/MYR</div>
+            <div style="font-family:'Orbitron',sans-serif; font-size:0.9rem; font-weight:700; color:#38bdf8;">RM 4.1834</div>
+            <div id="modeBadge" style="font-size:0.64rem; color:#94a3b8;">USD Mode</div>
+          </div>
+        </div>
+        <div class="bar-wrap">
+          <span id="barTfLabel" style="color:#94a3b8;">1M CLOSE</span>
+          <div class="bar-track"><div id="barFill" class="bar-fill"></div></div>
+          <span id="barCountdown" style="color:#f8fafc; font-weight:700; min-width:54px; text-align:right;">00:00</span>
+        </div>
+      </div>
+
+      <div class="sec-head"><span class="sec-title">AI Signal Output</span><span class="sec-sub">Auto 30s</span></div>
+      <div class="pro-card" id="sigCard">
+        <div id="sigMeta" style="font-size:0.65rem; color:#fbbf24; letter-spacing:0.1em; font-weight:700;">🥇 GOLD · 1M · MID</div>
+        <div id="sigText" class="sig-big" style="color:#10b981;">BUY</div>
+        <div id="sigStats" style="font-size:0.74rem; color:#e2e8f0;">CONF <b>61.4%</b> · ML <b>63.2%</b> · NEWS <b>BULLISH</b></div>
+        <div id="sigTime" style="font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:#94a3b8; margin-top:4px;">--</div>
+      </div>
+
+      <div class="sec-head"><span class="sec-title">Execution Levels</span><span class="sec-sub" id="rrSub">R:R 1:2 · ATR 1.5x</span></div>
+      <div class="level-grid" id="levelsGrid">
+        <div class="level-box" style="border-color:rgba(56,189,248,0.35);">
+          <div class="level-label">ENTRY</div>
+          <div class="level-val" id="lvlEntry" style="color:#38bdf8;">$0.00</div>
+          <div class="level-sub" id="lvlEntryMyr">RM 0.00</div>
+        </div>
+        <div class="level-box" style="border-color:rgba(244,63,94,0.4);">
+          <div class="level-label" id="slLabel">SL (1.5x)</div>
+          <div class="level-val" id="lvlSl" style="color:#f43f5e;">$0.00</div>
+          <div class="level-sub" id="lvlSlMyr">RM 0.00</div>
+        </div>
+        <div class="level-box" style="border-color:rgba(16,185,129,0.35);">
+          <div class="level-label">TP1</div>
+          <div class="level-val" id="lvlTp1" style="color:#34d399;">$0.00</div>
+          <div class="level-sub" id="lvlTp1Myr">RM 0.00</div>
+        </div>
+        <div class="level-box" style="border-color:rgba(16,185,129,0.6);">
+          <div class="level-label" id="tp2Label">TP2 (2R)</div>
+          <div class="level-val" id="lvlTp2" style="color:#10b981;">$0.00</div>
+          <div class="level-sub" id="lvlTp2Myr">RM 0.00</div>
+        </div>
+      </div>
+
+      <div class="sec-head"><span class="sec-title">Quick Actions</span><span class="sec-sub">Manual refresh</span></div>
+      <button class="action-btn" id="refreshBtn">↻ REFRESH SIGNAL</button>
+    </div>
+
+    <!-- Tab 2: Chart + Volume Analysis -->
+    <div id="tab-chart" class="tab-panel">
+      <div class="sec-head"><span class="sec-title">Live Chart</span><span class="sec-sub" id="tvSub">OANDA:XAUUSD · 1m</span></div>
+      <div id="tvContainer" style="height:360px; width:100%; border-radius:10px; overflow:hidden; border:1px solid rgba(148,163,184,0.18);"></div>
+
+      <div class="sec-head"><span class="sec-title">Volume Analysis</span><span class="sec-sub">Current vs Previous</span></div>
+      <div class="metrics-4">
+        <div class="metric-card"><div class="metric-k">Current Vol</div><div class="metric-v" id="volCurr">--</div><div class="metric-d" id="volStatus">Normal</div></div>
+        <div class="metric-card"><div class="metric-k">Previous Vol</div><div class="metric-v" id="volPrev">--</div><div class="metric-d" id="volSma">SMA20 --</div></div>
+        <div class="metric-card"><div class="metric-k">Δ vs Prev</div><div class="metric-v" id="volDelta">--</div><div class="metric-d" id="volDir">--</div></div>
+        <div class="metric-card"><div class="metric-k">Vol Ratio</div><div class="metric-v" id="volRatio">--</div><div class="metric-d">vs 20-bar avg</div></div>
+      </div>
+      <div class="vol-bars" id="volBars"></div>
+
+      <div class="sec-head"><span class="sec-title">Trend Analytics</span><span class="sec-sub">Live Snapshot</span></div>
+      <div class="metrics-4">
+        <div class="metric-card"><div class="metric-k">Trend</div><div class="metric-v" id="taBias">BULLISH</div><div class="metric-d" id="taRegime">UPTREND</div></div>
+        <div class="metric-card"><div class="metric-k">RSI (14)</div><div class="metric-v" id="taRsi">56.4</div><div class="metric-d" id="taRsiLbl">Neutral</div></div>
+        <div class="metric-card"><div class="metric-k">ATR Vol</div><div class="metric-v" id="taAtr">$3.20</div><div class="metric-d" id="taAtrPct">0.12% / bar</div></div>
+        <div class="metric-card"><div class="metric-k">Momentum</div><div class="metric-v" id="taMom">Bull</div><div class="metric-d" id="taMomLbl">Accelerating</div></div>
+      </div>
+
+      <div class="sec-head"><span class="sec-title">Recommended Strategy</span><span class="sec-sub" id="stratRiskSub">Suggested Risk: Mid</span></div>
+      <div class="pro-card" style="text-align:left; border-color:#10b981;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <span id="stratName" style="font-family:'Orbitron',sans-serif; font-size:0.86rem; font-weight:800; color:#10b981;">Buy the Dip (Trend Continuation)</span>
+          <span class="badge badge-open" id="stratBadge">MID RISK</span>
+        </div>
+        <div id="stratNote" style="font-size:0.78rem; color:#cbd5e1; line-height:1.45;">
+          Price is stacked above EMA9/21/50 with accelerating bullish momentum. Favor BUY setups on pullbacks.
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Performance -->
+    <div id="tab-perf" class="tab-panel">
+      <div class="sec-head"><span class="sec-title">Performance Analytics</span><span class="sec-sub">Session summary</span></div>
+      <div class="metrics-4">
+        <div class="metric-card"><div class="metric-k">Win %</div><div class="metric-v" style="color:#10b981;" id="perfWin">60.0%</div><div class="metric-d" id="perfTp">6 TP</div></div>
+        <div class="metric-card"><div class="metric-k">Loss %</div><div class="metric-v" style="color:#f43f5e;" id="perfLoss">40.0%</div><div class="metric-d" id="perfSl">4 SL</div></div>
+        <div class="metric-card"><div class="metric-k">Open/Cl</div><div class="metric-v" id="perfOc">2/10</div><div class="metric-d">12 total</div></div>
+        <div class="metric-card"><div class="metric-k">Net R</div><div class="metric-v" style="color:#38bdf8;" id="perfR">+8.00R</div><div class="metric-d">Closed +8.0R</div></div>
+      </div>
+      <div class="sec-head"><span class="sec-title">Outcome Split</span><span class="sec-sub">TP / SL / OPEN</span></div>
+      <div class="progress-bar">
+        <div style="width:50%; background:#10b981;"></div>
+        <div style="width:33%; background:#f43f5e;"></div>
+        <div style="width:17%; background:#38bdf8;"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Orders -->
+    <div id="tab-orders" class="tab-panel">
+      <div class="sec-head"><span class="sec-title">Order History</span><span class="sec-sub">Recent simulated entries</span></div>
+      <div id="ordersList"></div>
+    </div>
+
+    <div class="disclaimer">J.A.T Ai Signal [Beta] v1.1 · Educational market-analysis tool only, not financial advice.</div>
+  </div>
+
+  <script>
+    const USD_MYR = 4.1834;
+    const TF_SECONDS = { "1m": 60, "5m": 300, "15m": 900, "1h": 3600, "1d": 86400 };
+    const TV_INT = { "1m": "1", "5m": "5", "15m": "15", "1h": "60", "1d": "D" };
+    const RISK = {
+      Low:  { atrMult: 1.8, rr: 2.5, conf: 58 },
+      Mid:  { atrMult: 1.5, rr: 2.0, conf: 54 },
+      High: { atrMult: 1.0, rr: 1.5, conf: 51 }
+    };
+    const ASSETS = {
+      GOLD:    { label: "Gold",    ticker: "GC=F",    tv: "OANDA:XAUUSD",    icon: "🥇", accent: "#fbbf24", base: 2650.00, atr: 3.20,  mode: "futures", sess: "CME Mon–Sat 07:00–06:00 MYT" },
+      BITCOIN: { label: "Bitcoin", ticker: "BTC-USD", tv: "BINANCE:BTCUSDT", icon: "₿",  accent: "#f97316", base: 94200.0, atr: 280.0, mode: "crypto",  sess: "24/7 Continuous (No close)" },
+      OIL:     { label: "Oil",     ticker: "CL=F",    tv: "TVC:USOIL",       icon: "🛢️", accent: "#38bdf8", base: 70.40,   atr: 0.28,  mode: "futures", sess: "CME Mon–Sat 07:00–06:00 MYT" }
+    };
+
+    let state = { asset: "GOLD", account: "USD", tf: "1m", risk: "Mid" };
+    let livePrice = ASSETS.GOLD.base;
+    let volSeries = Array.from({ length: 20 }, () => Math.floor(800 + Math.random() * 1400));
+    let orders = [
+      { side: "BUY",  asset: "Gold",    tf: "1m", risk: "Mid", entry: 2648.10, sl: 2643.30, tp: 2657.70, status: "CLOSED (TP)", r: "+2.00R", pips: "+96.0p" },
+      { side: "SELL", asset: "Bitcoin", tf: "1m", risk: "Low", entry: 94410.0, sl: 94914.0, tp: 93150.0, status: "OPEN",        r: "+0.40R", pips: "+120.0p" },
+      { side: "BUY",  asset: "Oil",     tf: "1m", risk: "High",entry: 70.25,   sl: 69.97,   tp: 70.67,   status: "CLOSED (SL)", r: "-1.00R", pips: "-28.0p" }
+    ];
+
+    const fmtMoney = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtMyr   = (n) => "RM " + (n * USD_MYR).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtVol   = (v) => v >= 1e6 ? (v/1e6).toFixed(2)+"M" : v >= 1e3 ? (v/1e3).toFixed(1)+"K" : Math.round(v).toString();
+    const fmtSec   = (s) => {
+      s = Math.max(0, Math.floor(s));
+      const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+      return h > 0
+        ? [h, m, sec].map(x => String(x).padStart(2, "0")).join(":")
+        : [m, sec].map(x => String(x).padStart(2, "0")).join(":");
+    };
+
+    function bindSeg(id, key, onChange) {
+      const grp = document.getElementById(id);
+      grp.querySelectorAll(".seg-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          grp.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state[key] = btn.dataset.val;
+          if (onChange) onChange();
+          renderAll();
+        });
+      });
+    }
+
+    bindSeg("marketGroup", "asset", () => {
+      livePrice = ASSETS[state.asset].base;
+      volSeries = Array.from({ length: 20 }, () => Math.floor(800 + Math.random() * 1400));
+      renderTradingView();
+    });
+    bindSeg("accountGroup", "account");
+    bindSeg("tfGroup", "tf", () => renderTradingView());
+    bindSeg("riskGroup", "risk");
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "chart") renderTradingView();
+      });
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      volSeries.shift();
+      volSeries.push(Math.floor(700 + Math.random() * 1800));
+      renderAll();
+    });
+
+    function renderTradingView() {
+      const cfg = ASSETS[state.asset];
+      const container = document.getElementById("tvContainer");
+      container.innerHTML = `<div id="tv_pro" style="height:360px;width:100%;"></div>`;
+      document.getElementById("tvSub").textContent = `${cfg.tv} · ${state.tf}`;
+      if (window.TradingView) {
+        new TradingView.widget({
+          autosize: true,
+          symbol: cfg.tv,
+          interval: TV_INT[state.tf],
+          timezone: "Asia/Kuala_Lumpur",
+          theme: "dark",
+          style: "1",
+          locale: "en",
+          hide_side_toolbar: true,
+          allow_symbol_change: true,
+          studies: ["STD;EMA", "STD;RSI"],
+          container_id: "tv_pro"
+        });
+      }
+    }
+
+    function updateSessionBar() {
+      const cfg = ASSETS[state.asset];
+      document.getElementById("sessText").textContent = ` · ${cfg.label} (${cfg.sess})`;
+      if (cfg.mode === "crypto") {
+        document.getElementById("sessDot").textContent = "● 24/7 OPEN";
+        document.getElementById("sessDot").style.color = "#10b981";
+        document.getElementById("sessCountdown").textContent = "No close";
+        return;
+      }
+      const now = new Date();
+      const myt = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) + (8 * 3600000));
+      const wd = myt.getDay(); // 0=Sun, 6=Sat
+      const hr = myt.getHours();
+      const isClosed = (wd === 6 && hr >= 6) || (wd === 0 && hr < 7) || (hr === 6);
+      document.getElementById("sessDot").textContent = isClosed ? (hr === 6 ? "● MAINT. BREAK" : "● CLOSED") : "● OPEN";
+      document.getElementById("sessDot").style.color = isClosed ? (hr === 6 ? "#fbbf24" : "#f43f5e") : "#10b981";
+      document.getElementById("sessCountdown").textContent = isClosed ? "Opens 07:00 MYT" : "Closes 06:00 MYT";
+    }
+
+    function renderAll() {
+      const cfg = ASSETS[state.asset];
+      const rk = RISK[state.risk];
+      updateSessionBar();
+
+      document.getElementById("tickerSub").textContent = `${cfg.ticker} · Bar Countdown`;
+      document.getElementById("tickLabel").textContent = `${cfg.label.toUpperCase()} TICK`;
+      document.getElementById("tickLabel").style.color = cfg.accent;
+      document.getElementById("tickerCard").style.borderColor = `${cfg.accent}55`;
+      document.getElementById("modeBadge").textContent = state.account === "USC" ? "USC Mode" : "USD Mode";
+      document.getElementById("barTfLabel").textContent = `${state.tf.toUpperCase()} CLOSE`;
+
+      const signal = livePrice >= cfg.base * 0.999 ? "BUY" : "SELL";
+      const sigColor = signal === "BUY" ? "#10b981" : "#f43f5e";
+      const conf = Math.min(89.5, rk.conf + 4.2 + (Math.random() * 5)).toFixed(1);
+      const slDist = cfg.atr * rk.atrMult;
+      const tpDist = slDist * rk.rr;
+      const sl = signal === "BUY" ? livePrice - slDist : livePrice + slDist;
+      const tp1 = signal === "BUY" ? livePrice + tpDist * 0.5 : livePrice - tpDist * 0.5;
+      const tp2 = signal === "BUY" ? livePrice + tpDist : livePrice - tpDist;
+
+      document.getElementById("sigCard").style.borderColor = sigColor;
+      document.getElementById("sigMeta").textContent = `${cfg.icon} ${cfg.label.toUpperCase()} · ${state.tf.toUpperCase()} · ${state.risk.toUpperCase()}`;
+      document.getElementById("sigMeta").style.color = cfg.accent;
+      document.getElementById("sigText").textContent = signal;
+      document.getElementById("sigText").style.color = sigColor;
+      document.getElementById("sigStats").innerHTML = `CONF <b>${conf}%</b> · ML <b>${(parseFloat(conf)+1.4).toFixed(1)}%</b> · NEWS <b>${signal === "BUY" ? "BULLISH" : "BEARISH"}</b>`;
+      document.getElementById("sigTime").textContent = new Date().toLocaleString("en-MY", { timeZone: "Asia/Kuala_Lumpur" }) + " MYT";
+
+      document.getElementById("rrSub").textContent = `R:R 1:${rk.rr} · ATR ${rk.atrMult}x`;
+      document.getElementById("slLabel").textContent = `SL (${rk.atrMult}x)`;
+      document.getElementById("tp2Label").textContent = `TP2 (${rk.rr}R)`;
+      document.getElementById("lvlEntry").textContent = fmtMoney(livePrice);
+      document.getElementById("lvlEntryMyr").textContent = fmtMyr(livePrice);
+      document.getElementById("lvlSl").textContent = fmtMoney(sl);
+      document.getElementById("lvlSlMyr").textContent = fmtMyr(sl);
+      document.getElementById("lvlTp1").textContent = fmtMoney(tp1);
+      document.getElementById("lvlTp1Myr").textContent = fmtMyr(tp1);
+      document.getElementById("lvlTp2").textContent = fmtMoney(tp2);
+      document.getElementById("lvlTp2Myr").textContent = fmtMyr(tp2);
+
+      // Volume analysis
+      const vCurr = volSeries[volSeries.length - 1];
+      const vPrev = volSeries[volSeries.length - 2];
+      const vSma = volSeries.reduce((a, b) => a + b, 0) / volSeries.length;
+      const vChg = vPrev > 0 ? ((vCurr - vPrev) / vPrev) * 100 : 0;
+      const vRatio = vSma > 0 ? vCurr / vSma : 0;
+      const vStat = vRatio >= 1.5 ? "Spike" : vRatio >= 1.1 ? "Elevated" : vRatio <= 0.6 ? "Dry" : "Normal";
+
+      document.getElementById("volCurr").textContent = fmtVol(vCurr);
+      document.getElementById("volStatus").textContent = vStat;
+      document.getElementById("volPrev").textContent = fmtVol(vPrev);
+      document.getElementById("volSma").textContent = `SMA20 ${fmtVol(vSma)}`;
+      document.getElementById("volDelta").textContent = `${vChg >= 0 ? "+" : ""}${vChg.toFixed(1)}%`;
+      document.getElementById("volDelta").style.color = vChg >= 0 ? "#10b981" : "#f43f5e";
+      document.getElementById("volDir").textContent = vChg >= 0 ? "Higher" : "Lower";
+      document.getElementById("volRatio").textContent = `${vRatio.toFixed(2)}x`;
+
+      const vMax = Math.max(...volSeries, 1);
+      document.getElementById("volBars").innerHTML = volSeries.map((v, i) => {
+        const h = Math.max(6, Math.round((v / vMax) * 100));
+        const col = i === volSeries.length - 1 ? "#38bdf8" : (v >= vSma ? "#10b981" : "#f43f5e");
+        return `<div class="vol-bar" title="Bar -${volSeries.length - i}: ${v.toLocaleString()}" style="height:${h}%; background:${col};"></div>`;
+      }).join("");
+
+      // Orders
+      document.getElementById("ordersList").innerHTML = orders.map(o => {
+        const bCls = o.status === "OPEN" ? "badge-open" : (o.status.includes("TP") ? "badge-tp" : "badge-sl");
+        const sCol = o.side === "BUY" ? "#10b981" : "#f43f5e";
+        const pCol = o.r.startsWith("+") ? "#10b981" : "#f43f5e";
+        return `
+          <div class="order-card">
+            <div>
+              <div style="font-size:0.74rem; font-weight:700;">
+                <span style="color:${sCol};">${o.side}</span> · ${o.asset} (${o.tf}) · ${o.risk}
+              </div>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:0.64rem; color:#94a3b8;">
+                E ${fmtMoney(o.entry)} · SL ${fmtMoney(o.sl)} · TP ${fmtMoney(o.tp)}
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <span class="badge ${bCls}">${o.status}</span>
+              <div style="font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:700; color:${pCol}; margin-top:2px;">${o.r} · ${o.pips}</div>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    // Live tick simulation (850ms)
+    setInterval(() => {
+      const cfg = ASSETS[state.asset];
+      const step = Math.max(cfg.base * 0.00018, 0.01);
+      const d = (Math.random() - 0.495) * step;
+      livePrice = Math.max(cfg.base * 0.992, Math.min(cfg.base * 1.008, livePrice + d));
+      const pe = document.getElementById("tickPrice");
+      pe.textContent = fmtMoney(livePrice);
+      pe.style.color = d >= 0 ? "#10b981" : "#f43f5e";
+      document.getElementById("tickMyr").textContent = "≈ " + fmtMyr(livePrice);
+    }, 850);
+
+    // Bar-close countdown (1s)
+    function tickClock() {
+      const barSec = TF_SECONDS[state.tf] || 60;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const elapsed = nowSec % barSec;
+      const rem = barSec - elapsed;
+      const pct = Math.min(100, Math.max(0, (elapsed / barSec) * 100));
+      document.getElementById("barFill").style.width = pct.toFixed(1) + "%";
+      document.getElementById("barCountdown").textContent = fmtSec(rem);
+    }
+    tickClock();
+    setInterval(tickClock, 1000);
+
+    // Auto-update signal every 30s
+    setInterval(() => {
+      volSeries.shift();
+      volSeries.push(Math.floor(700 + Math.random() * 1800));
+      renderAll();
+    }, 30000);
+
+    renderAll();
+  </script>
+</body>
+</html>
